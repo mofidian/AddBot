@@ -1,1021 +1,313 @@
 <?php
-define('API_KEY',"8889681563:AAHoCjJfC7HCWM_MDf_YTHzapbcENP4v3ig"); //<====== بجای کلمه توکن توکن ربات خود را قرار دهید
-$Dev = 208549102; // <==== آیدی عددی مدیر ربات
-$userbot = "addtochatbot"; //<=== نام کاربری ربات
-$userchanel = "FoxTeam01"; //<==== آی دی کاتال
+ini_set('log_errors', '1');
+ini_set('display_errors', '0');
+ini_set('error_log', __DIR__ . '/error_log');
 
-function Poker($method,$datas=[]){
-    $url = "https://api.telegram.org/bot".API_KEY."/".$method;
-    $ch = curl_init();
-    curl_setopt($ch,CURLOPT_URL,$url);
-    curl_setopt($ch,CURLOPT_RETURNTRANSFER,true);
-    curl_setopt($ch,CURLOPT_POSTFIELDS,$datas);
+define('API_KEY', '8889681563:AAHoCjJfC7HCWM_MDf_YTHzapbcENP4v3ig');
+define('SECRET', '6c69ae41325f7ba897628264da3dbe56f98ad3fc36a2c2c0');   // همین مقدار در setWebhook هم داده می‌شود
+define('DEV', 208549102);         // آیدی عددی مدیر ربات
+define('BOT_USER', 'addtochatbot');
+define('CHANNEL', 'FoxTeam01');   // ربات باید ادمین کانال باشد
+define('DATA', __DIR__ . '/data');
+
+if (!hash_equals(SECRET, $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '')) {
+    http_response_code(403);
+    exit;
+}
+
+/* ---------- توابع ---------- */
+
+function bot($method, $params = []) {
+    $ch = curl_init('https://api.telegram.org/bot' . API_KEY . '/' . $method);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POSTFIELDS => $params,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+    ]);
     $res = curl_exec($ch);
-    if(curl_error($ch)){
-        var_dump(curl_error($ch));
-    }else{
-        return json_decode($res);
+    if ($res === false) {
+        error_log("$method: " . curl_error($ch));
+        return null;
     }
-}
-//------------------------------------
-
-$update = json_decode(file_get_contents('php://input'));
-$message = $update->message;
-$from_id = $message->from->id;
-$chat_id = $message->chat->id;
-$namegroup = $update->message->chat->title;
-mkdir("data/gp");
-mkdir("data/user");
-$message_id = $message->message_id;
-$first_name = $message->from->first_name;
-$last_name = $message->from->last_name;
-$username = $message->from->username;
-$textmassage = $message->text;
-$tc = $update->message->chat->type;
-$newchatmemberid = $update->message->new_chat_member->id;
-$newchatmemberu = $update->message->new_chat_member->username;
-$chatid = $update->callback_query->message->chat->id;
-$fm = $update->callback_query->from->id;
-$data = $update->callback_query->data;
-$messageid = $update->callback_query->message->message_id;
-$token = API_KEY;
-$forchaneel = file_get_contents("https://api.telegram.org/bot".$token."/getChatMember?chat_id=@".$userchanel."&user_id=".$from_id);
-$stat = file_get_contents("https://api.telegram.org/bot$token/getChatMember?chat_id=$chat_id&user_id=".$from_id);
-$statjson = json_decode($stat, true);
-$status = $statjson['result']['status'];
-$get = file_get_contents("https://api.telegram.org/bot$token/getChatMember?chat_id=$chat_edit_id&user_id=".$edit_for_id);
-$info = json_decode($get, true);
-$you = $info['result']['status'];
-//------------------------------------------
-function SendMessage($chat_id, $text){//hero-tech.ir
-    Poker('sendMessage',[
-        'chat_id'=>$chat_id,
-        'text'=>$text,
-        'parse_mode'=>'MarkDown']);
+    $json = json_decode($res, true);
+    if (empty($json['ok'])) error_log("$method: $res");
+    return $json;
 }
 
-function save($filename, $data)
-{
-    $file = fopen($filename, 'w');
-    fwrite($file, $data);
-    fclose($file);
+function get($file, $default = '') {
+    $path = DATA . "/$file";
+    return is_file($path) ? trim(file_get_contents($path)) : $default;
 }
-function sendAction($chat_id, $action){
-    Poker('sendChataction',[
-        'chat_id'=>$chat_id,
-        'action'=>$action
-        ]);
-}
-function Forward($berekoja,$azchejaei,$kodompayam)
-{
-Poker('ForwardMessage',[
-'chat_id'=>$berekoja,
-'from_chat_id'=>$azchejaei,
-'message_id'=>$kodompayam
-]);
-}//hero-tech.ir
-//------------------------------------------
-$userstart = file_get_contents("data/user/userstart.txt");
-$numberstart = file_get_contents("data/user/numberstart.txt");
-$gpadding = file_get_contents("data/gp/gpadding.txt");
-$alladding = file_get_contents("data/gp/alladding.txt");
-$alldelmesage = file_get_contents("data/gp/alldelmesage.txt");
-$numbergp = file_get_contents("data/gp/numbergp.txt");
-$startchech = file_get_contents("data/user/$from_id/startchech.txt");
-$step = file_get_contents("data/user/$from_id/file.txt");
-$setadd = file_get_contents("data/gp/$chat_id/setadd.txt");
-$addings = file_get_contents("data/gp/$chat_id/adding.txt");
-$youadding = file_get_contents("data/gp/$chat_id/$from_id/youadding.txt");
-$youtext = file_get_contents("data/gp/$chat_id/$from_id/youtext.txt");
-$stats = file_get_contents("data/gp/$chat_id/stats.txt");
-$setadd2 = file_get_contents("data/gp/$chatid/setadd.txt");
-$addings2 = file_get_contents("data/gp/$chatid/adding.txt");
-$stats2 = file_get_contents("data/gp/$chatid/stats.txt");
-$mods = file_get_contents("data/gp/$chatid/mod.txt");
-$chatadding = file_get_contents("data/gp/$chat_id/chatadding.txt");
-///-----------------------------------------
-if(strpos($forchaneel , '"status":"left"')==true && $tc == "private"){
-    sendAction($chat_id, 'typing');
-    Poker('sendmessage',[
-        "chat_id"=>$chat_id,
-        "text"=>"دوست عزیز برای استفاده از ربات و همچنین حمایت از ما باید عضو کانال شوید ⚠️
-⭕️ @$userchanel
-و بعد از عضویت /start رو مجددا ارسال کنید",
-        'reply_to_message_id'=>$message_id,
-    ]);
-}
-elseif($textmassage == "/start" && $tc == "private"){
-    if($userstart ==""){
-        $myfile2 = fopen("data/user/userstart.txt", 'a') or die("Unable to open file!");	
-        fwrite($myfile2, "$from_id\n");
-        fclose($myfile2);
-    sendAction($chat_id, 'typing');
-    Poker('SendMessage',[
-        'chat_id'=>$chat_id,
-        'text'=>"😼👾به ربات اد کن طلائی خوش آمدید
 
-⭐️ این ربات اعضای گروه شما را مجبور به اد کردن در گروه شما میکنند.
-😱 تا اعضا تعداد مشخصی را در گروه شما اد نکنن اجازه ندارند در گروه فعالیتی داشته باشند و پیام های آنها حذف میشوند.
+function put($file, $value) {
+    $path = DATA . "/$file";
+    if (!is_dir(dirname($path))) mkdir(dirname($path), 0755, true);
+    file_put_contents($path, $value, LOCK_EX);
+}
 
+function increment($file) {
+    put($file, (int) get($file, '0') + 1);
+}
 
-🎃 فقط کافیه ربات را در گروهتان اد کرده و دستور /add را در گروهتان ارسال کنید و ربات را ادمین کنید...,",
-        'reply_to_message_id'=>$message_id,
-    ]);
-    mkdir("data/user/$from_id");
-    save("data/user/$from_id/startchech.txt","true");
-    save("data/user/numberstart.txt","1");
-    }
-    elseif($startchech == "true"){
-       sendAction($chat_id, 'typing');
-    Poker('SendMessage',[
-        'chat_id'=>$chat_id,
-        'text'=>"😼👾به ربات اد کن طلائی خوش آمدید
+function lines($file) {
+    $path = DATA . "/$file";
+    return is_file($path) ? file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
+}
 
-⭐️ این ربات اعضای گروه شما را مجبور به اد کردن در گروه شما میکنند.
-😱 تا اعضا تعداد مشخصی را در گروه شما اد نکنن اجازه ندارند در گروه فعالیتی داشته باشند و پیام های آنها حذف میشوند.
+/* اگر تکراری نبود اضافه می‌کند و true برمی‌گرداند */
+function addLine($file, $value) {
+    if (in_array((string) $value, lines($file), true)) return false;
+    $path = DATA . "/$file";
+    if (!is_dir(dirname($path))) mkdir(dirname($path), 0755, true);
+    file_put_contents($path, "$value\n", FILE_APPEND | LOCK_EX);
+    return true;
+}
 
+function send($chat, $text, $keyboard = null, $reply = null) {
+    $p = ['chat_id' => $chat, 'text' => $text, 'parse_mode' => 'HTML'];
+    if ($keyboard) $p['reply_markup'] = json_encode(['inline_keyboard' => $keyboard]);
+    if ($reply) $p['reply_to_message_id'] = $reply;
+    return bot('sendMessage', $p);
+}
 
-🎃 فقط کافیه ربات را در گروهتان اد کرده و دستور /add را در گروهتان ارسال کنید و ربات را ادمین کنید... ",
-        'reply_to_message_id'=>$message_id,
-    ]); 
-    }
-    elseif($startchech != "true"){
-    $myfile2 = fopen("data/user/userstart.txt", 'a') or die("Unable to open file!");	
-        fwrite($myfile2, "$from_id\n");
-        fclose($myfile2);
-    sendAction($chat_id, 'typing');
-    Poker('SendMessage',[
-        'chat_id'=>$chat_id,
-        'text'=>"😼👾به ربات اد کن طلائی خوش آمدید
-
-⭐️ این ربات اعضای گروه شما را مجبور به اد کردن در گروه شما میکنند.
-😱 تا اعضا تعداد مشخصی را در گروه شما اد نکنن اجازه ندارند در گروه فعالیتی داشته باشند و پیام های آنها حذف میشوند.
-
-
-🎃 فقط کافیه ربات را در گروهتان اد کرده و دستور /add را در گروهتان ارسال کنید و ربات را ادمین کنید...",
-        'reply_to_message_id'=>$message_id,
-    ]);
-    mkdir("data/user/$from_id");
-    save("data/user/$from_id/startchech.txt","true");
-    $po = $numberstart +1;
-    save("data/user/numberstart.txt","$po");
-    }
-}
-if (strpos($chatadding , "$chat_id")!== false) {
-    if ($textmassage == "/add" && $status != "member") {
-        $date1 = date('Y-m-d', time());
-        sendAction($chat_id, 'typing');
-        Poker('sendmessage', [
-            "chat_id" => $chat_id,
-            "text" => "گروه در لیست پشتیبانی بوده",
-            'reply_to_message_id' => $message_id,
-            'reply_markup' => json_encode([
-                'inline_keyboard' => [
-                    [
-                        ['text' => "پنل مدیریتی", 'callback_data' => 'sittengss'], ['text' => "راهنما", 'callback_data' => 'helpmods']
-                    ],
-                ]
-            ])
-        ]);
-        save("data/gp/$chat_id/mod.txt","$from_id");
-    }
-}
-elseif($textmassage == "/add" && $status != "member"){
-    if ($tc == 'group' | $tc == 'supergroup'){
-    mkdir("data");
-    mkdir("data/gp");
-    mkdir("data/gp/$chat_id");
-    sendAction($chat_id, 'typing' );
-        Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"گروه شما ثبت شد",
-            'reply_to_message_id' => $message_id,
-            'reply_to_message_id' => $message_id,
-            'reply_markup' => json_encode([
-                'inline_keyboard' => [
-                    [
-                        ['text' => "پنل مدیریتی", 'callback_data' => 'sittengss'], ['text' => "راهنما", 'callback_data' => 'helpmods']
-                    ],
-                ]
-            ])
-        ]);
-        save("data/gp/$chat_id/stats.txt","0");
-        save("data/gp/$chat_id/setadd.txt","5");
-        save("data/gp/$chat_id/adding.txt","on");
-        save("data/gp/$chat_id/chatadding.txt", "$chat_id");
-        save("data/gp/$chat_id/mod.txt","$from_id");
-        $myfile2 = fopen("data/gp/gpadding.txt", 'a') or die("Unable to open file!");	
-        fwrite($myfile2, "$chat_id\n");
-        fclose($myfile2);
-        $po = $numbergp +1;
-        save("data/gp/numbergp.txt","$po");
-    }
-}
-if($textmassage == "/stats" && $status != "member"){
-    sendAction($chat_id, 'typing' );
-        Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"آمار : 
-تا الان *$stats* نفر به گروه اضافه شدن",
- 'parse_mode'=>'MarkDown',
- 'reply_to_message_id' => $message_id,
-        ]);
-}
-if (strpos($textmassage , "/setadd" ) !== false && $status != "member") {
-        $text = str_replace("/setadd ","",$textmassage);
-        if ($text <= 20 && $text >= 1){
-        save("data/gp/$chat_id/setadd.txt","$text");
-        sendAction($chat_id, 'typing' );
-        Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"نعداد ادد کننده ای هر نفر از گرو ها به $text تغییر یافت ",
-            'parse_mode'=>'MarkDown',
-            'reply_to_message_id' => $message_id,
-        ]);
-        }else{Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"عدد شما باید بین *1* تا *20* باشه",
-            'parse_mode'=>'MarkDown',
-            'reply_to_message_id' => $message_id,
-        ]);}
-}
-if($textmassage == "/bot off" && $status != "member"){
-    save("data/gp/$chat_id/adding.txt","off");
-    sendAction($chat_id, 'typing' );
-        Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"ربات اف شد در گروه",
-            'reply_to_message_id' => $message_id,
-        ]);
-}
-if($textmassage == "/bot on" && $status != "member"){
-    save("data/gp/$chat_id/adding.txt","on");
-    sendAction($chat_id, 'typing' );
-        Poker('SendMessage',[
-            'chat_id'=>$chat_id,
-            'text'=>"ربات آنلاین شد در گروه",
-            'reply_to_message_id' => $message_id,
-        ]);
-}
-//-----------------------------------------------------
-if($textmassage == "/panel" && $status != "member"){
-     Poker('sendMessage',[
-        'chat_id'=>$chat_id,
-        'text'=>'به پنل تنظیمات خوش امدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😊 $addings 😊", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "bot"]
-            ],
-            [
-                ['text' => "$stats NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "stats"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "ooo"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$setadd", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-    save("data/gp/$chat_id/mod.txt","$from_id");
-}
-elseif($data == "bot" && $addings2 == "on" && $fm == "$mods"){
-    save("data/gp/$chatid/adding.txt","off");
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>"🤠پنل مدیریت🤠
-😥ربات در گروه غیر فعال شود و نمیتواند پیام ها رو چک کند😥",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😔 off 😔", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "i"]
-            ],
-            [
-                ['text' => "$stats2 NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "ii"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "iii"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$setadd2", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-}
-elseif($data == "bot" && $addings2 == "off" && $fm == "$mods"){
-    save("data/gp/$chatid/adding.txt","on");
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>"🤠پنل مدیریت🤠
-😍ربات در گروه روشن شد و میتواند پیام ها رو چک کند 😍",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😊 on 😊", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "i"]
-            ],
-            [
-                ['text' => "$stats2 NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "ii"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "iii"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$setadd2", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-}
-elseif($data == "-setadd" && $fm == "$mods"){
-    $manfi = $setadd2 -1;
-    if ($manfi <= 20 && $manfi >= 1){
-    save("data/gp/$chatid/setadd.txt","$manfi");
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>"🤠پنل مدیریت🤠
-هر نفر باید *$manfi* نفر به گروه اضافه کند تا اجازه درخواست یا چت رو داشته باشد🤡",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😊 $addings2 😊", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "i"]
-            ],
-            [
-                ['text' => "$stats2 NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "ii"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "iii"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$manfi", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-    }
-}//hero-tech.ir
-elseif($data == "+setadd" && $fm == "$mods"){
-    $mosbat = $setadd2 +1;
-    if ($mosbat <= 20 && $mosbat >= 1){
-    save("data/gp/$chatid/setadd.txt","$mosbat");
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>"🤠پنل مدیریت🤠
-هر نفر باید *$mosbat* نفر به گروه اضافه کند تا اجازه درخواست یا چت رو داشته باشد🤡",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😊 $addings2 😊", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "i"]
-            ],
-            [
-                ['text' => "$stats2 NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "ii"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "iii"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$mosbat", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-    }
-}
-elseif($data == "helpmods" && $fm == "$mods"){
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>"🔻 راهنمایی ربات 🔻
-
-▪️*/panel* نمایش تنظیمات به صورت دکمه ای شیشه ای 
-
-▪️*/stats* نمایش تعداد کاربران جدید 
-
-▪️ */setadd* *number* تنظیم حداقل عضو برای هر فرذ
-
-▪️ */bot* *[on/off]* فعال و غیر فعال بودن ربات",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙 بازگشت ", 'callback_data' => "sittengss"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($textmassage == "/help" && $status != "member"){
-    Poker('sendmessage',[
-        'chat_id'=>$chat_id,
-        'text'=>"🔻 راهنمایی ربات 🔻
-
-▪️*/panel* نمایش تنظیمات به صورت دکمه ای شیشه ای 
-
-▪️*/stats* نمایش تعداد کاربران جدید 
-
-▪️ */setadd* *number* تنظیم حداقل عضو برای هر فرذ
-
-▪️ */bot* *[on/off]* فعال و غیر فعال بودن ربات",
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-    ]);
-}
-elseif($data == "sittengss" && $fm == "$mods"){
-     Poker('editmessagetext',[
-        'chat_id'=>$chatid,
-        'message_id'=>$messageid,
-        'text'=>'به پنل تنظیمات خوش امدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "😊 $addings2 😊", 'callback_data' => "bot"],['text' => "🤖وضعیت ربات🤖", 'callback_data' => "bot"]
-            ],
-            [
-                ['text' => "$stats2 NEW", 'callback_data' => "stats"],['text' => "🕶آمار کل🕶", 'callback_data' => "stats"]
-            ],
-            [
-                ['text' => "👾 حداقل عضو کننده 👾", 'callback_data' => "ooo"]
-            ],
-            [
-                ['text' => "➕", 'callback_data' => "+setadd"],['text' => "$setadd2", 'callback_data' => "oooo"],['text' => "➖", 'callback_data' => "-setadd"]
-            ],
-            [
-                ['text' => "🔖راهنما🔖", 'callback_data' => "helpmods"]
-            ],
-            ]
-        ])
-    ]);
-}
-//--------------------------------------------------
-
-if($textmassage == "/panel" && $tc == "private" && $from_id == $Dev){
-     Poker('sendMessage',[
-        'chat_id'=>$Dev,
-        'text'=>'به پنل مدیریتی ربات خوش آمدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🤖آمار کلی ربات🤖", 'callback_data' => "amars"]
-            ],
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "sendmessages"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "amars" && $fm == $Dev){
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'به قسمت آمار ربات خوش آمدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🤖آمار کلی ربات🤖", 'callback_data' => "asdwqdqw"]
-            ],
-            [
-                ['text' => "$numberstart Mbs", 'callback_data' => "ooaooooo"],['text' => "$numbergp Gps", 'callback_data' => "oooooo"]
-            ],
-            [
-                ['text' => "👾 آمار کلی گروه ها👾", 'callback_data' => "wdqd"]
-            ],
-            [
-                ['text' => "$alldelmesage", 'callback_data' => "ooooasdooo"],['text' => "$alladding", 'callback_data' => "oooxzvooo"]
-            ],
-            [
-                ['text' => "🔝حذف پیام در گروه ها", 'callback_data' => "ooooasooo"],['text' => "🔝ادد ممبر در گروه ها", 'callback_data' => "ooowdqooo"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-} 
-if($data == "sendmessages" && $fm == $Dev){
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'به قسمت ارسال پیام ربات خوش آمدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-} 
-if($data == "paneladmins" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","none");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'به پنل مدیریتی ربات خوش آمدید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🤖آمار کلی ربات🤖", 'callback_data' => "amars"]
-            ],
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "sendmessages"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "seuser" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","seuser");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای ارسال به کاربران ارسال کنید
-توجه پیام شما فروارد نمیشود',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "frgp" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","frgp");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای فروارد به کاربران ارسال کنید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "seall" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","seall");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای ارسال به همه ارسال کنید
-توجه پیام شما فروارد نمیشود',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "frall" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","frall");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای فروارد به همه ارسال کنید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}//hero-tech.ir
-if($data == "segp" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","segp");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای ارسال به گروه ها ارسال کنید
-توجه پیام شما فروارد نمیشود',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($data == "fruser" && $fm == $Dev){
-    save("data/user/$Dev/file.txt","fruser");
-        Poker('editmessagetext',[
-        'chat_id'=>$Dev,
-        'message_id'=>$messageid,
-        'text'=>'پیام خودتون رو برای فروارد به گروه ها ارسال کنید',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $messageid,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-        ]
-        ])
-    ]);
-}
-if($step == "seuser"){
-$mem = fopen( "data/user/userstart.txt", 'r');
-    while( !feof( $mem)) {
-    $memuser = fgets( $mem);
-    save("data/user/$Dev/file.txt","none");
-     Poker('sendmessage',[
-            'chat_id'=>$memuser,
-            'text'=>$textmassage,
-            'parse_mode'=>'MarkDown'
-        ]);
-    }
-    Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت ارسال شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($step == "fruser"){
-    $mem = fopen("data/user/userstart.txt", 'r');
-    while( !feof($mem)) {
-    $memuser = fgets($mem);
-Forward($memuser, $chat_id,$message_id);
-save("data/user/$Dev/file.txt","none");
-}
-Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت فروارد شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($step == "segp"){
-$mem = fopen( "data/gp/gpadding.txt", 'r');
-    while( !feof( $mem)) {
-    $memuser = fgets( $mem);
-    save("data/user/$Dev/file.txt","none");
-     Poker('sendmessage',[
-            'chat_id'=>$memuser,
-            'text'=>$textmassage,
-            'parse_mode'=>'MarkDown'
-        ]);
-    }
-    Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت ارسال شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($step == "frgp"){
-    $mem = fopen("data/gp/gpadding.txt", 'r');
-    while( !feof($mem)) {
-    $memuser = fgets($mem);
-Forward($memuser, $chat_id,$message_id);
-save("data/user/$Dev/file.txt","none");
-}
-Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت فروارد شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($step == "seall"){
-$mem = fopen( "data/gp/gpadding.txt", 'r');
-    while( !feof( $mem)) {
-    $memuser = fgets( $mem);
-     Poker('sendmessage',[
-            'chat_id'=>$memuser,
-            'text'=>$textmassage,
-            'parse_mode'=>'MarkDown'
-        ]);
-    }
-$mems = fopen( "data/user/userstart.txt", 'r');
-    while( !feof( $mems)) {
-    $memusers = fgets( $mems);
-    save("data/user/$Dev/file.txt","none");
-     Poker('sendmessage',[
-            'chat_id'=>$memusers,
-            'text'=>$textmassage,
-            'parse_mode'=>'MarkDown'
-        ]);
-    }
-    Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت ارسال شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
-    ]);
-}
-if($step == "frall"){//hero-tech.ir
-    $mem = fopen("data/gp/gpadding.txt", 'r');
-    while( !feof($mem)) {
-    $memuser = fgets($mem);
-Forward($memuser, $chat_id,$message_id);
-}
-    $mems = fopen("data/user/userstart.txt", 'r');
-    while( !feof($mems)) {
-    $memusers = fgets($mems);
-Forward($memusers, $chat_id,$message_id);
-save("data/user/$Dev/file.txt","none");
-}
-Poker('sendmessage',[
-        'chat_id'=>$Dev,
-        'text'=>'پیام شما به موفقیت فروارد شد',
-        'parse_mode'=>'MarkDown',
-        'reply_to_message_id' => $message_id,
-        'reply_markup' => json_encode([
-        'resize_keyboard' => true,
-        'inline_keyboard' => [
-            [
-                ['text' => "📍 ارسال پیام 📍", 'callback_data' => "senwedmessages"]
-            ],
-            [
-                ['text' => "👤ارسال به کاربران👤", 'callback_data' => "seuser"],['text' => "👤فروارد به کاربران👤", 'callback_data' => "fruser"]
-            ],
-            [
-                ['text' => "👥 ارسال به گروه ها 👥", 'callback_data' => "segp"],['text' => "👥 فروارد به گروه ها 👥", 'callback_data' => "frgp"]
-            ],
-            [
-                ['text' => "📍ارسال به همه📍", 'callback_data' => "seall"],['text' => "📍فروارد به همه📍", 'callback_data' => "frall"]
-            ],
-            [
-                ['text' => "🔙بازگشت", 'callback_data' => "paneladmins"]
-            ],
-            ]
-        ])
+function edit($chat, $msg, $text, $keyboard) {
+    bot('editMessageText', [
+        'chat_id' => $chat, 'message_id' => $msg, 'text' => $text, 'parse_mode' => 'HTML',
+        'reply_markup' => json_encode(['inline_keyboard' => $keyboard]),
     ]);
 }
 
+function btn($text, $data) {
+    return ['text' => (string) $text, 'callback_data' => $data];
+}
 
-//--------------------------------------------------
-if (preg_match('/^(.*)([Bb][Oo][Tt])/s',$newchatmemberu) && $newchatmemberu != "$userbot") {
- Poker('sendMessage',[
- 'chat_id'=>$chat_id,
- 'text'=>'شما نمیتوانید ربات در گروه ادد کنید',
-  'parse_mode'=>'MarkDown',
- ]);
- Poker('kickChatMember',[
- 'chat_id'=>$chat_id,
-  'user_id'=>$update->message->new_chat_member->id
-  ]);
+function isAdmin($chat, $user) {
+    $r = bot('getChatMember', ['chat_id' => $chat, 'user_id' => $user]);
+    return in_array($r['result']['status'] ?? '', ['creator', 'administrator'], true);
 }
-elseif($newchatmemberid != $useradding){
-    mkdir("data/gp/$chat_id");
-    mkdir("data/gp/$chat_id/$from_id");
-    $jam = $youadding +1;
-    $james = $stats +1;
-    save("data/gp/$chat_id/$from_id/youadding.txt","$jam");
-    save("data/gp/$chat_id/$newchatmemberid/youadding.txt","0");
-    save("data/gp/$chat_id/stats.txt","$james");
-    $jamas = $alladding +1;
-    save("data/gp/alladding.txt","$jamas");
+
+function groupPanel($chat) {
+    return [
+        [btn(get("gp/$chat/adding.txt", 'on'), 'bot'), btn('🤖 وضعیت ربات', 'bot')],
+        [btn(get("gp/$chat/stats.txt", '0'), 'noop'), btn('🕶 آمار کل', 'noop')],
+        [btn('👾 حداقل عضو کردن 👾', 'noop')],
+        [btn('➕', 'plus'), btn(get("gp/$chat/setadd.txt", '5'), 'noop'), btn('➖', 'minus')],
+        [btn('🔖 راهنما', 'help')],
+    ];
 }
-if($textmassage == "$textmassage" && $status == "member"){
-    if($youadding == ""){
-        if ($tc == 'group' | $tc == 'supergroup'){
-        mkdir("data/gp/$chat_id/$from_id");
-    save("data/gp/$chat_id/$from_id/youadding.txt","0");  
-    save("data/gp/$chat_id/$from_id/youtext.txt","0");
-    sendAction($chat_id, 'typing' );
-            Poker('SendMessage',[
-                'chat_id'=>$chat_id,
-                'text'=>"کاربر $first_name
-شما هنوز *$setadd *نفر رو به گروه اضافه نکردید
-تعداد اضافه شده ها توسط شما : *0*",
-                'parse_mode'=>'MarkDown',
+
+function devPanel() {
+    return [
+        [btn('🤖 آمار کلی ربات', 'stats_all')],
+        [btn('📍 ارسال پیام', 'broadcast')],
+    ];
+}
+
+const HELP = "🔻 راهنمای ربات 🔻
+
+▪️ /panel تنظیمات
+▪️ /stats تعداد اعضای اضافه‌شده
+▪️ /setadd عدد — حداقل اد برای هر نفر (۱ تا ۲۰)
+▪️ /bot on یا /bot off فعال و غیرفعال کردن";
+
+const WELCOME = "😼👾 به ربات اد کن طلائی خوش آمدید
+
+⭐️ این ربات اعضای گروه را ملزم می‌کند قبل از چت کردن چند نفر را به گروه اضافه کنند.
+
+🎃 ربات را در گروه اد و ادمین کنید، سپس /add را در گروه بفرستید.";
+
+/* ---------- محافظت از پوشه داده ---------- */
+
+if (!is_file(DATA . '/.htaccess')) put('.htaccess', "Require all denied\n");
+
+$update = json_decode(file_get_contents('php://input'), true);
+if (!$update) exit;
+
+/* ---------- دکمه‌ها ---------- */
+
+if (isset($update['callback_query'])) {
+    $cb   = $update['callback_query'];
+    $data = $cb['data'] ?? '';
+    $user = $cb['from']['id'];
+    $chat = $cb['message']['chat']['id'];
+    $msg  = $cb['message']['message_id'];
+    $private = $cb['message']['chat']['type'] === 'private';
+
+    if ($private) {
+        if ($user != DEV) exit;
+        bot('answerCallbackQuery', ['callback_query_id' => $cb['id']]);
+        $back = [btn('🔙 بازگشت', 'home')];
+        if ($data === 'home') {
+            put('step.txt', '');
+            edit($chat, $msg, 'پنل مدیریت ربات', devPanel());
+        } elseif ($data === 'stats_all') {
+            edit($chat, $msg, "👤 کاربران: " . count(lines('user/userstart.txt'))
+                . "\n👥 گروه‌ها: " . count(lines('gp/gpadding.txt'))
+                . "\n🗑 پیام‌های حذف‌شده: " . get('gp/alldelmesage.txt', '0')
+                . "\n➕ اعضای اضافه‌شده: " . get('gp/alladding.txt', '0'), [$back]);
+        } elseif ($data === 'broadcast') {
+            edit($chat, $msg, 'نوع ارسال را انتخاب کنید', [
+                [btn('ارسال به کاربران', 'send_users'), btn('فوروارد به کاربران', 'fwd_users')],
+                [btn('ارسال به گروه‌ها', 'send_groups'), btn('فوروارد به گروه‌ها', 'fwd_groups')],
+                [btn('ارسال به همه', 'send_all'), btn('فوروارد به همه', 'fwd_all')],
+                $back,
             ]);
-            Poker('deletemessage',[
-                'chat_id'=>$chat_id,
-		        'message_id'=>$message_id
-            ]);
-            mkdir("data/gp/$chat_id/$from_id");
-            $jams = $youadding +1 ;
-            save("data/gp/$chat_id/$from_id/youtext.txt","$jams");
-            $osa = $alldelmesage +1;
-            save("data/gp/alldelmesage.txt","$osa");
-    }
-    }
-    elseif($addings == "on"){
-        if ($tc == 'group' | $tc == 'supergroup'){
-            if($youadding != $setadd){
-        if($youadding <= $setadd){
-           if($youadding == $youtext){
-            sendAction($chat_id, 'typing' );
-            Poker('SendMessage',[
-                'chat_id'=>$chat_id,
-                'text'=>"کاربر $first_name
-شما هنوز *$setadd *نفر رو به گروه اضافه نکردید
-تعداد اضافه شده ها توسط شما : *$youadding*",
-                'parse_mode'=>'MarkDown',
-            ]);
-            Poker('deletemessage',[
-                'chat_id'=>$chat_id,
-		        'message_id'=>$message_id
-            ]);
-            mkdir("data/gp/$chat_id/$from_id");
-            $jamsa = $youadding +1 ;
-            save("data/gp/$chat_id/$from_id/youtext.txt","$jamsa");
-            $osa1 = $alldelmesage +1;
-            save("data/gp/alldelmesage.txt","$osa1");
-            }
-            if($youadding != $youtext){
-                Poker('deletemessage',[
-                'chat_id'=>$chat_id,
-		        'message_id'=>$message_id
-            ]);
-            $osa2 = $alldelmesage +1;
-            save("data/gp/alldelmesage.txt","$osa2");
-            }
+        } elseif (preg_match('/^(send|fwd)_(users|groups|all)$/', $data)) {
+            put('step.txt', $data);
+            edit($chat, $msg, 'پیام خود را بفرستید', [$back]);
         }
+        exit;
     }
+
+    if (!isAdmin($chat, $user)) {
+        bot('answerCallbackQuery', ['callback_query_id' => $cb['id'], 'text' => 'فقط ادمین‌ها', 'show_alert' => 'true']);
+        exit;
+    }
+    bot('answerCallbackQuery', ['callback_query_id' => $cb['id']]);
+
+    if ($data === 'help') {
+        edit($chat, $msg, HELP, [[btn('🔙 بازگشت', 'panel')]]);
+        exit;
+    }
+    if ($data === 'bot') {
+        put("gp/$chat/adding.txt", get("gp/$chat/adding.txt", 'on') === 'on' ? 'off' : 'on');
+    } elseif ($data === 'plus' || $data === 'minus') {
+        $n = (int) get("gp/$chat/setadd.txt", '5') + ($data === 'plus' ? 1 : -1);
+        put("gp/$chat/setadd.txt", max(1, min(20, $n)));
+    } elseif ($data !== 'panel') {
+        exit;
+    }
+    edit($chat, $msg, 'پنل تنظیمات', groupPanel($chat));
+    exit;
+}
+
+/* ---------- پیام‌ها ---------- */
+
+$message = $update['message'] ?? $update['edited_message'] ?? null;
+if (!$message || !isset($message['from'])) exit;
+
+$chat = $message['chat']['id'];
+$type = $message['chat']['type'];
+$user = $message['from']['id'];
+$mid  = $message['message_id'];
+$text = trim($message['text'] ?? '');
+$command = str_ireplace('@' . BOT_USER, '', $text);
+
+/* ---------- چت خصوصی ---------- */
+
+if ($type === 'private') {
+    $r = bot('getChatMember', ['chat_id' => '@' . CHANNEL, 'user_id' => $user]);
+    if (in_array($r['result']['status'] ?? '', ['left', 'kicked'], true)) {
+        send($chat, "برای استفاده از ربات عضو کانال @" . CHANNEL . " شوید و دوباره /start بزنید.", null, $mid);
+        exit;
+    }
+
+    if ($command === '/start') {
+        addLine('user/userstart.txt', $user);
+        send($chat, WELCOME, null, $mid);
+    } elseif ($user == DEV && $command === '/panel') {
+        put('step.txt', '');
+        send($chat, 'پنل مدیریت ربات', devPanel(), $mid);
+    } elseif ($user == DEV && get('step.txt') !== '') {
+        [$mode, $target] = explode('_', get('step.txt'));
+        put('step.txt', '');
+
+        $list = [];
+        if ($target !== 'groups') $list = lines('user/userstart.txt');
+        if ($target !== 'users') $list = array_merge($list, lines('gp/gpadding.txt'));
+        $list = array_unique($list);
+
+        // اول به تلگرام جواب می‌دهیم تا آپدیت را دوباره نفرستد
+        ignore_user_abort(true);
+        set_time_limit(0);
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+
+        $method = $mode === 'fwd' ? 'forwardMessage' : 'copyMessage';
+        $ok = 0;
+        foreach ($list as $id) {
+            $res = bot($method, ['chat_id' => $id, 'from_chat_id' => $chat, 'message_id' => $mid]);
+            if (!empty($res['ok'])) $ok++;
+            usleep(60000);
         }
+        send($chat, "ارسال شد: $ok از " . count($list), devPanel());
     }
-    unlink("error_log");
-}//hero-tech.ir
-?>
+    exit;
+}
+
+/* ---------- گروه ---------- */
+
+if ($type !== 'group' && $type !== 'supergroup') exit;
+
+// اعضای جدید
+if (!empty($message['new_chat_members'])) {
+    foreach ($message['new_chat_members'] as $new) {
+        $id = $new['id'];
+        if (!empty($new['is_bot'])) {
+            if (strcasecmp($new['username'] ?? '', BOT_USER) !== 0 && !isAdmin($chat, $user)) {
+                bot('banChatMember', ['chat_id' => $chat, 'user_id' => $id]);
+                send($chat, 'اضافه کردن ربات مجاز نیست');
+            }
+            continue;
+        }
+        // ورود با لینک یا عضو تکراری شمرده نمی‌شود
+        if ($id == $user || !addLine("gp/$chat/added.txt", $id)) continue;
+        increment("gp/$chat/$user/youadding.txt");
+        increment("gp/$chat/stats.txt");
+        increment('gp/alladding.txt');
+    }
+    exit;
+}
+if (isset($message['left_chat_member'])) exit;
+if (isset($message['sender_chat']) && $message['sender_chat']['id'] != $chat) exit;
+
+// دستورها (فقط ادمین)
+if (preg_match('~^/(add|stats|panel|help|setadd|bot)(\s+\S+)?$~u', $command, $m)) {
+    $admin = isset($message['sender_chat']) || isAdmin($chat, $user);
+    if ($admin) {
+        $cmd = $m[1];
+        $arg = trim($m[2] ?? '');
+        if ($cmd === 'add') {
+            if (addLine('gp/gpadding.txt', $chat)) increment('gp/numbergp.txt');
+            if (get("gp/$chat/setadd.txt") === '') put("gp/$chat/setadd.txt", '5');
+            put("gp/$chat/adding.txt", 'on');
+            put("gp/$chat/chatadding.txt", $chat);
+            send($chat, 'گروه ثبت شد', [[btn('پنل مدیریتی', 'panel'), btn('راهنما', 'help')]], $mid);
+        } elseif ($cmd === 'stats') {
+            send($chat, 'تا الان <b>' . get("gp/$chat/stats.txt", '0') . '</b> نفر اضافه شده‌اند', null, $mid);
+        } elseif ($cmd === 'panel') {
+            send($chat, 'پنل تنظیمات', groupPanel($chat), $mid);
+        } elseif ($cmd === 'help') {
+            send($chat, HELP, null, $mid);
+        } elseif ($cmd === 'setadd') {
+            if (ctype_digit($arg) && $arg >= 1 && $arg <= 20) {
+                put("gp/$chat/setadd.txt", $arg);
+                send($chat, "حداقل اد برای هر نفر: <b>$arg</b>", null, $mid);
+            } else {
+                send($chat, 'عدد باید بین ۱ تا ۲۰ باشد', null, $mid);
+            }
+        } elseif ($cmd === 'bot' && ($arg === 'on' || $arg === 'off')) {
+            put("gp/$chat/adding.txt", $arg);
+            send($chat, $arg === 'on' ? 'ربات روشن شد' : 'ربات خاموش شد', null, $mid);
+        }
+        exit;
+    }
+}
+
+// اجبار به اد کردن
+if (get("gp/$chat/chatadding.txt") === '' || get("gp/$chat/adding.txt") !== 'on') exit;
+if (isset($message['sender_chat'])) exit;
+
+$need = (int) get("gp/$chat/setadd.txt", '5');
+$have = (int) get("gp/$chat/$user/youadding.txt", '0');
+if ($have >= $need || isAdmin($chat, $user)) exit;
+
+bot('deleteMessage', ['chat_id' => $chat, 'message_id' => $mid]);
+increment('gp/alldelmesage.txt');
+
+// برای هر تعداد فقط یک بار اخطار داده می‌شود
+if (get("gp/$chat/$user/warned.txt") !== (string) $have) {
+    put("gp/$chat/$user/warned.txt", $have);
+    $name = htmlspecialchars($message['from']['first_name'] ?? 'کاربر');
+    send($chat, "کاربر $name\nهنوز <b>$need</b> نفر به گروه اضافه نکرده‌اید.\nتعداد اضافه‌شده توسط شما: <b>$have</b>");
+}
