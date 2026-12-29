@@ -1,5 +1,5 @@
 <?php
-define('API_KEY',"##TOKEN##"); //<====== بجای کلمه توکن توکن ربات خود را قرار دهید
+define('API_KEY',"8889681563:AAHoCjJfC7HCWM_MDf_YTHzapbcENP4v3ig"); //<====== بجای کلمه توکن توکن ربات خود را قرار دهید
 $Dev = 208549102; // <==== آیدی عددی مدیر ربات
 $userbot = "addtochatbot"; //<=== نام کاربری ربات
 $userchanel = "FoxTeam01"; //<==== آی دی کاتال
